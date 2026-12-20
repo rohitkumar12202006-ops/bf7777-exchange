@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bettingfun7777.com — Exchange</title>
+  <style>
+    :root {
+      --blue: #3b5998; --blue-dark: #2a4173; --bg: #eef2f7;
+      --green: #68b347; --lagai: #58a6e8; --khai: #f3a661; --text: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: system-ui, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .toast-banner {
+      position: fixed; top: -90px; left: 50%; transform: translateX(-50%);
+      width: min(94vw, 520px); background: linear-gradient(90deg, #15803d, #22c55e, #15803d);
+      color: #fff; padding: 13px 20px; border-radius: 999px; font-weight: 900; font-size: 13px;
+      letter-spacing: 0.6px; text-align: center; box-shadow: 0 12px 28px rgba(21, 128, 61, 0.42);
+      border: 2px solid #bbf7d0; z-index: 9999; transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0; pointer-events: none;
+    }
+    .toast-banner.show { top: 14px; opacity: 1; }
+    .toast-banner.err {
+      background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
+      border-color: #fecaca; box-shadow: 0 12px 28px rgba(185, 28, 28, 0.42);
+    }
+
+    .login-screen { min-height: 100vh; background: var(--blue); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    .login-box { width: 100%; max-width: 340px; text-align: center; }
+    .brand-top { font-size: 14px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .login-box h2 { margin: 0 0 6px; letter-spacing: 2px; font-size: 24px; }
+    .welcome-sub { font-size: 13px; font-weight: 700; opacity: 0.95; margin-bottom: 18px; }
+    .login-status { min-height: 20px; font-size: 12px; font-weight: 800; margin-top: 10px; padding: 6px 10px; border-radius: 8px; display: none; }
+    .login-status.show { display: block; }
+    .login-status.ok { background: #dcfce7; color: #166534; }
+    .login-status.err { background: #fee2e2; color: #991b1b; }
+    .field { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 8px; font-size: 14px; color: #111827; background: #fff; }
+    .field[readonly] { background: #f1f5f9; font-weight: 900; color: var(--blue-dark); }
+    .captcha-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .captcha-box { background: #fff; color: #15803d; font-weight: 900; font-size: 24px; letter-spacing: 4px; padding: 8px 18px; border-radius: 8px; font-style: italic; }
+    .refresh-btn { background: #fff; color: var(--blue); border: 0; border-radius: 8px; padding: 10px 12px; font-weight: 900; font-size: 16px; cursor: pointer; }
+    .login-btn { background: #e5e7eb; color: var(--blue); border: 0; border-radius: 22px; padding: 12px 34px; font-weight: 900; letter-spacing: 1.5px; cursor: pointer; }
+    .topbar { background: var(--blue); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; }
+    .left-hdr { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { background: none; border: 0; color: #fff; font-size: 22px; cursor: pointer; padding: 0; }
+    .user-meta { font-size: 13px; line-height: 1.3; font-weight: 900; }
+    .avatar-btn { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #fff; background: transparent; color: #fff; font-weight: 800; cursor: pointer; font-size: 14px; }
+    .ticker { background: #6b86b8; color: #fff; font-size: 11px; font-weight: 800; padding: 6px 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .profile-popover { position: fixed; top: 58px; right: 10px; width: 290px; max-width: calc(100vw - 20px); background: #fff; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.28); border: 1px solid #cbd5e1; z-index: 45; overflow: hidden; }
+    .pop-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #e5e7eb; }
+    .pop-coins { margin: 10px 12px; background: var(--blue); color: #fff; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; font-weight: 900; font-size: 13px; }
+    .pop-item { width: 100%; background: #fff; border: 0; border-bottom: 1px solid #e5e7eb; padding: 12px 14px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1f2937; cursor: pointer; text-align: left; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; z-index: 40; }
+    .drawer-backdrop.open { display: block; }
+    .drawer { width: 72%; max-width: 290px; height: 100%; background: var(--blue); color: #fff; padding: 14px 0; overflow-y: auto; }
+    .drawer-top { display: flex; justify-content: flex-end; padding: 0 16px 10px; }
+    .drawer-item { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; color: #fff; padding: 14px 18px; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+    .drawer-item.active { background: #fff; color: var(--blue); }
+    .subtabs { display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: #f3f5f8; border-bottom: 1px solid #d1d5db; }
+    .subtab { flex: 0 0 auto; background: #fff; color: var(--blue); border: 1.5px solid var(--blue); border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .subtab.active { background: var(--blue); color: #fff; }
+    .container { max-width: 560px; margin: 0 auto; padding: 10px 10px 96px; }
+    .pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+    .pill-btn { background: var(--blue); color: #fff; border: 0; border-radius: 999px; padding: 15px 12px; font-size: 12px; font-weight: 800; cursor: pointer; position: relative; overflow: hidden; }
+    .pill-btn.rainbow::after { content: ""; position: absolute; inset: 0; border-radius: 999px; padding: 3px; background: linear-gradient(90deg, #f59e0b, #22c55e, #ec4899, #8b5cf6); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+    .matka-card { background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 12px; border: 1px solid #cbd5e1; }
+    .matka-hdr { background: var(--blue); color: #fff; text-align: center; padding: 7px; font-size: 12px; font-weight: 800; }
+    .matka-body { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px; align-items: center; }
+    .matka-pot { background: var(--blue); color: #fff; border-radius: 8px; height: 84px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; }
+    .matka-tag { display: inline-block; background: var(--blue); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; margin-bottom: 6px; }
+    .matka-times { display: flex; justify-content: space-between; font-size: 12px; color: #4b5563; }
+    .matka-res { text-align: center; font-size: 18px; letter-spacing: 3px; font-weight: 800; color: #374151; margin-top: 6px; }
+    .summary-strip { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 800; color: var(--blue-dark); }
+    .score-wrap { display: grid; grid-template-columns: 1.85fr 0.75fr; gap: 6px; margin-bottom: 8px; }
+    .score-card { background: var(--blue); color: #fff; padding: 12px 10px; border-radius: 4px; font-size: 13px; text-align: center; line-height: 1.55; }
+    .no-run-box { background: var(--blue); color: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; text-align: center; line-height: 1.2; padding: 6px; }
+    .market-hdr { background: var(--blue); color: #fff; text-align: center; padding: 7px 10px; font-weight: 800; font-size: 13px; border-radius: 4px 4px 0 0; display: flex; justify-content: space-between; align-items: center; }
+    .limits { background: #fff; text-align: center; font-size: 12px; font-weight: 800; color: #15803d; padding: 5px; border: 1px solid #cbd5e1; }
+    .rate-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 3px; margin-top: 4px; }
+    .th { background: #4b5563; color: #fff; text-align: center; padding: 7px 4px; font-size: 11px; font-weight: 800; }
+    .runner { background: var(--green); color: #fff; padding: 10px 8px; font-weight: 800; font-size: 13px; }
+    .runner.alt { background: #fff; color: #111827; border: 1px solid #d1d5db; }
+    .lagai { background: var(--lagai); color: #111827; text-align: center; padding: 9px 4px; font-weight: 900; cursor: pointer; border: 0; font-size: 14px; }
+    .khai { background: var(--khai); color: #111827; text-align: center; padding: 9px 4px; font-weight: 900; cursor: pointer; border: 0; font-size: 14px; }
+    .susp { background: #fee2e2; color: #991b1b; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .pos { background: var(--green); color: #fff; text-align: center; padding: 8px 4px; font-weight: 900; font-size: 12px; line-height: 1.2; }
+    .pos.alt { background: #fff; color: #111827; border: 1px solid #d1d5db; }
+    .pos-sub { display: block; font-size: 10px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
+    .session-hdr { background: #6b88b8; color: #fff; padding: 8px 12px; font-weight: 800; font-size: 13px; margin-top: 10px; border-radius: 4px; display: flex; justify-content: space-between; }
+    .sess-grid { display: grid; grid-template-columns: 1.55fr 0.95fr 0.95fr 0.72fr; gap: 4px; margin-top: 4px; align-items: stretch; }
+    .sess-th { background: #4b5563; color: #fff; text-align: center; padding: 7px 4px; font-size: 11px; font-weight: 800; }
+    .sess-name { background: #fff; padding: 10px 8px; font-weight: 700; font-size: 13px; border: 1px solid #d1d5db; display: flex; align-items: center; }
+    .sess-btn-no { background: var(--lagai); color: #0f172a; border: 0; cursor: pointer; font-weight: 900; padding: 6px 4px; line-height: 1.25; }
+    .sess-btn-yes { background: var(--khai); color: #0f172a; border: 0; cursor: pointer; font-weight: 900; padding: 6px 4px; line-height: 1.25; }
+    .sess-btn-no:disabled, .sess-btn-yes:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sess-sub { display: block; font-size: 10px; font-weight: 800; color: #1e293b; }
+    .sess-icons { background: #fff; border: 1px solid #d1d5db; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+    .sess-bets-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-top: 6px; font-size: 12px; }
+    .sess-bet-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #e5e7eb; flex-wrap: wrap; }
+    .sess-bet-row:last-child { border-bottom: 0; }
+    .game-card { background: var(--blue); border-radius: 12px; padding: 8px; margin-bottom: 12px; color: #fff; }
+    .art-banner { background: linear-gradient(135deg, #2a0812, #6b1126, #1b112c); border-radius: 10px; padding: 20px 14px; text-align: center; border: 1px solid #d4af37; }
+    .art-title { font-size: 21px; font-weight: 900; color: #facc15; }
+    .game-footer { text-align: center; padding: 9px 4px 3px; font-weight: 900; letter-spacing: 1px; font-size: 13px; cursor: pointer; }
+    .fixture-card { background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 10px; border: 1px solid #cbd5e1; }
+    .fixture-hdr { background: var(--blue); color: #fff; padding: 7px 10px; font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; }
+    .fixture-body { padding: 10px; }
+    .fixture-top { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; }
+    .fixture-ico { background: var(--blue); color: #fff; border-radius: 8px; height: 64px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; text-align: center; padding: 4px; }
+    .bhav-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .panel { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid #cbd5e1; position: relative; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    .excel-form { display: flex; flex-direction: column; gap: 4px; }
+    .excel-lbl { font-size: 11px; font-weight: 800; color: #334155; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .action-group { display: flex; flex-direction: column; gap: 4px; min-width: 78px; }
+    .btn { border: 0; border-radius: 6px; padding: 7px 10px; font-weight: 800; font-size: 11px; cursor: pointer; color: #fff; }
+    .btn-blue { background: var(--blue); } .btn-green { background: var(--green); } .btn-red { background: #dc2626; } .btn-amber { background: #d97706; } .btn-slate { background: #334155; }
+    .chip-btn { background: #e2e8f0; color: #0f172a; border: 1.5px solid #94a3b8; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .filter-chip { background: #e2e8f0; color: #0f172a; border: 0; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .filter-chip.active { background: var(--blue); color: #fff; }
+    .suggest-box { border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 6px; background: #f8fafc; max-height: 170px; overflow-y: auto; }
+    .suggest-item { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; }
+    .suggest-item:last-child { border-bottom: 0; }
+    .suggest-item:hover { background: #e0ecff; }
+    .hit-row { background: #eff6ff; outline: 2px solid var(--blue); }
+    .slip-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; z-index: 50; align-items: flex-end; justify-content: center; }
+    .slip-bg.open { display: flex; }
+    .slip-sheet { width: 100%; max-width: 560px; background: #fff; border-radius: 16px 16px 0 0; padding: 14px; }
+    .slip-preview { background: #f1f5f9; border-radius: 8px; padding: 8px 10px; font-size: 11px; font-weight: 800; color: var(--blue-dark); margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 900; background: #dbeafe; color: var(--blue-dark); }
+    .badge.open { background: #dcfce7; color: #166534; }
+    .badge.susp { background: #fee2e2; color: #991b1b; }
+    .badge.settled { background: #fef3c7; color: #92400e; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 11px; }
+    th, td { padding: 7px 5px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    thead th { background: var(--blue); color: #fff; }
+    .win { color: #15803d; font-weight: 900; } .lose { color: #dc2626; font-weight: 900; }
+    .lang-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .lang-opt { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .main-menu-btn { display: block; margin: 14px auto; background: #4768a8; color: #fff; border: 0; border-radius: 999px; padding: 12px 26px; font-weight: 800; cursor: pointer; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--blue); color: #fff; display: grid; grid-template-columns: 1fr 1fr; z-index: 30; }
+    .bottom-nav button { background: none; border: 0; color: #fff; padding: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .bottom-nav button:first-child { border-right: 1px solid rgba(255,255,255,0.35); }
+    .warn-txt { color: #b91c1c; font-weight: 800; }
+    .safe-note { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 8px 10px; font-size: 11px; font-weight: 700; margin-top: 8px; line-height: 1.45; }
+    .meta-strip { font-size: 11px; font-weight: 800; color: #334155; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; margin-top: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .kpi-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="toastBanner" class="toast-banner">Update successful</div>
+
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="brand-top">https://bettingfun7777.com</div>
+      <div id="loginClock" style="font-size:12px; opacity:0.9; margin-bottom:10px;"></div>
+      <h2 data-i18n="loginTitle">LOG IN</h2>
+      <div class="welcome-sub">bettingfun7777 मे आपका स्वागत है</div>
+      <input id="loginUser" class="field" placeholder="User ID" autocomplete="off" />
+      <input id="loginPass" class="field" type="password" placeholder="Password" autocomplete="off" />
+      <div class="captcha-wrap">
+        <div class="captcha-box" id="captchaCode">6879</div>
+        <button class="refresh-btn" type="button" onclick="genCaptcha()">&#8635;</button>
+      </div>
+      <input id="loginCaptcha" class="field" placeholder="Enter Captcha" autocomplete="off" />
+      <button class="login-btn" type="button" onclick="doLogin()" data-i18n="loginBtn">LOG IN</button>
+      <div id="loginStatusBox" class="login-status"></div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <div class="topbar">
+      <div class="left-hdr">
+        <button class="menu-btn" onclick="toggleDrawer(true)">&#9776;</button>
+        <div class="user-meta">
+          <b id="hdrUser">ADMIN</b>
+          <div><span data-i18n="coins">Coins</span>: <b id="hdrCoins">0.0</b><span id="hdrLockedWrap"> • <span data-i18n="locked">Locked</span>: <b id="hdrLocked">0.0</b></span></div>
+        </div>
+      </div>
+      <button class="avatar-btn" type="button" onclick="togglePopover()">&#9786;</button>
+    </div>
+    <div class="ticker">
+      <span>bettingfun7777 • IST</span>
+      <span id="liveClock"></span>
+    </div>
+
+    <div id="profilePopover" class="profile-popover hidden">
+      <div class="pop-hdr">
+        <strong id="popName">ADMIN</strong>
+        <button class="menu-btn" style="color:#111827;" onclick="togglePopover(false)">&#10005;</button>
+      </div>
+      <div class="pop-coins"><span data-i18n="coins">COINS</span><b id="popCoins">0.0</b></div>
+      <div class="pop-coins hidden" id="popLockedWrap" style="background:#334155;margin-top:0;"><span data-i18n="lockedChips">LOCKED CHIPS</span><b id="popLocked">0.0</b></div>
+      <button class="pop-item" onclick="togglePopover(false); switchTab('password')"><span data-i18n="changeIdPass">Change ID / Password</span><span>&rsaquo;</span></button>
+      <button class="pop-item" onclick="togglePopover(false); switchTab('settings')"><span><span data-i18n="language">Language</span>: <b id="popLang">English</b></span><span>&rsaquo;</span></button>
+      <button class="pop-item" onclick="logout()"><span data-i18n="logout">LOGOUT</span><span>&rarr;</span></button>
+    </div>
+
+    <div class="subtabs" id="userSubtabs">
+      <button class="subtab active" data-tab="home" onclick="switchTab('home')" data-i18n="tabHome">HOME</button>
+      <button class="subtab" data-tab="match" onclick="switchTab('match')" data-i18n="tabLiveMatch">LIVE MATCH</button>
+      <button class="subtab" data-tab="upcoming" onclick="switchTab('upcoming')" data-i18n="tabUpcoming">UPCOMING</button>
+      <button class="subtab" data-tab="matka" onclick="switchTab('matka')" data-i18n="tabMatka">MATKA</button>
+      <button class="subtab" data-tab="casino" onclick="switchTab('casino')" data-i18n="tabCasino">CASINO</button>
+      <button class="subtab" data-tab="ledger" onclick="switchTab('ledger')" data-i18n="tabLedger">LEDGER</button>
+      <button class="subtab" data-tab="settings" onclick="switchTab('settings')" data-i18n="tabSettings">SETTINGS</button>
+    </div>
+
+    <div class="subtabs hidden" id="adminSubtabs">
+      <button class="subtab active" data-tab="admin" onclick="switchTab('admin')" data-i18n="tabPanel">PANEL</button>
+      <button class="subtab" id="subtabLiveMatch" data-tab="match" onclick="switchTab('match')" data-i18n="tabLiveMatch">LIVE MATCH</button>
+      <button class="subtab" data-tab="upcoming" onclick="switchTab('upcoming')" data-i18n="tabUpcoming">UPCOMING</button>
+      <button class="subtab" data-tab="password" onclick="switchTab('password')" data-i18n="changeIdPass">MY ID / PASS</button>
+      <button class="subtab" data-tab="settings" onclick="switchTab('settings')" data-i18n="tabSettings">SETTINGS</button>
+    </div>
+
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-top"><button class="menu-btn" onclick="toggleDrawer(false)">&#10005;</button></div>
+        <div id="userDrawerItems">
+          <button class="drawer-item active" data-nav="home" onclick="navGo('home')"><span data-i18n="tabHome">HOME</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="match" onclick="navGo('match')"><span data-i18n="tabLiveMatch">LIVE MATCH</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="upcoming" onclick="navGo('upcoming')"><span data-i18n="tabUpcoming">UPCOMING</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="matka" onclick="navGo('matka')"><span data-i18n="tabMatka">LIVE MATKA</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="casino" onclick="navGo('casino')"><span data-i18n="tabCasino">LIVE CASINO</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="ledger" onclick="navGo('ledger')"><span data-i18n="tabLedger">LEDGER</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="password" onclick="navGo('password')"><span data-i18n="changeIdPass">PASSWORD</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="settings" onclick="navGo('settings')"><span data-i18n="tabSettings">SETTINGS</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="rules" onclick="navGo('rules')"><span data-i18n="tabRules">RULES</span><span>&#8594;</span></button>
+        </div>
+        <div id="adminDrawerItems" class="hidden">
+          <button class="drawer-item active" data-nav="admin" onclick="navGo('admin')"><span data-i18n="tabPanel">ADMIN PANEL</span><span>&#8594;</span></button>
+          <button class="drawer-item" id="drawerLiveMatch" data-nav="match" onclick="navGo('match')"><span data-i18n="tabLiveMatch">LIVE MATCH</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="upcoming" onclick="navGo('upcoming')"><span data-i18n="tabUpcoming">UPCOMING</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="password" onclick="navGo('password')"><span data-i18n="changeIdPass">MY ID / PASS</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="settings" onclick="navGo('settings')"><span data-i18n="tabSettings">SETTINGS</span><span>&#8594;</span></button>
+          <button class="drawer-item" data-nav="rules" onclick="navGo('rules')"><span data-i18n="tabRules">RULES</span><span>&#8594;</span></button>
+        </div>
+        <button class="drawer-item" onclick="logout()"><span data-i18n="logout">LOGOUT</span><span>&#8594;</span></button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="tab-home">
+        <div class="pill-grid">
+          <button class="pill-btn rainbow" onclick="switchTab('match')" data-i18n="tabLiveMatch">LIVE MATCH</button>
+          <button class="pill-btn rainbow" onclick="switchTab('upcoming')" data-i18n="tabUpcoming">UPCOMING</button>
+          <button class="pill-btn rainbow" onclick="switchTab('matka')" data-i18n="tabMatka">LIVE MATKA</button>
+          <button class="pill-btn rainbow" onclick="switchTab('casino')" data-i18n="tabCasino">LIVE CASINO</button>
+          <button class="pill-btn" onclick="switchTab('ledger')" data-i18n="tabLedger">LEDGER</button>
+          <button class="pill-btn" onclick="switchTab('password')" data-i18n="changeIdPass">PASSWORD</button>
+          <button class="pill-btn" onclick="switchTab('settings')" data-i18n="tabSettings">SETTINGS</button>
+          <button class="pill-btn" onclick="switchTab('rules')" data-i18n="tabRules">RULES</button>
+        </div>
+      </div>
+
+      <div id="tab-match" class="hidden">
+        <div class="summary-strip" id="matchSummaryStrip"></div>
+        <div class="score-wrap">
+          <div class="score-card" id="scoreCardBox"></div>
+          <div class="no-run-box" id="bookStatusBox">NO<br>MATCH</div>
+        </div>
+
+        <div class="market-hdr"><span data-i18n="matchWinner">Market : Match Winner</span><span id="winnerTag" class="badge">IDLE</span></div>
+        <div class="limits">Min : 50 | Max : 5000000</div>
+        <div class="rate-grid" id="matchWinnerGrid"></div>
+
+        <div class="session-hdr"><span>SESSION</span><span id="sessionNetLabel">Open: 0</span></div>
+        <div class="sess-grid" id="sessionGrid"></div>
+        <div class="sess-bets-box" id="sessionBetsBox"></div>
+        <div class="sess-bets-box" id="andarBaharBox"></div>
+
+        <div class="market-hdr" style="margin-top:10px;"><span>Market : 10 Over Last Digit Even Odd</span><span class="badge open">OPEN</span></div>
+        <div class="rate-grid" style="grid-template-columns:1.2fr 1fr 1fr 1fr;" id="evenOddGrid"></div>
+
+        <div class="panel" style="margin-top:10px;">
+          <div style="font-size:12px;font-weight:900;margin-bottom:6px;color:var(--blue-dark);">All Positions (Match / Session / Even-Odd)</div>
+          <div id="allPositionsBox" style="font-size:12px;"></div>
+        </div>
+
+        <div class="panel" style="padding:0;overflow:auto;margin-top:10px;">
+          <div style="padding:8px 10px;font-size:12px;font-weight:900;">Open Bets (Match + Session + Even/Odd)</div>
+          <table><thead><tr><th>TYPE</th><th>RUNNER</th><th>SIDE</th><th>RATE</th><th>STAKE</th><th>LOCK</th></tr></thead><tbody id="matchOpenBody"></tbody></table>
+        </div>
+        <div class="panel" style="padding:0;overflow:auto;margin-top:10px;">
+          <div style="padding:8px 10px;font-size:12px;font-weight:900;">Settled Betting History (Match + Session)</div>
+          <table><thead><tr><th>TIME</th><th>EVENT</th><th>DEBIT</th><th>CREDIT</th><th>COINS</th></tr></thead><tbody id="matchHistoryBody"></tbody></table>
+        </div>
+
+        <div class="panel hidden" id="adminConsole" style="margin-top:12px;">
+          <div style="font-size:13px;font-weight:900;margin-bottom:6px;" data-i18n="liveEditor">Live Match Editor</div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="admTitle" class="field" style="flex:1;min-width:140px;margin:0;padding:6px;" placeholder="Match Title" />
+            <input id="admTeamA" class="field" style="width:105px;margin:0;padding:6px;" placeholder="Team A" />
+            <input id="admTeamB" class="field" style="width:105px;margin:0;padding:6px;" placeholder="Team B" />
+            <button class="btn btn-blue" onclick="setNewMatch()">Set</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="admScoreTxt" class="field" style="flex:1;min-width:150px;margin:0;padding:6px;" placeholder="Score (e.g. 112/2 in 12.4)" />
+            <button class="btn btn-blue" onclick="applyAdminScore()">Score</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="admFavTeam" class="field" style="width:auto;margin:0;padding:6px;"></select>
+            <input id="admLagai" class="field" type="number" step="0.5" style="width:82px;margin:0;padding:6px;" placeholder="Lagai" />
+            <input id="admKhai" class="field" type="number" step="0.5" style="width:82px;margin:0;padding:6px;" placeholder="Khai" />
+            <button class="btn btn-green" onclick="applyAdminBhav()">Bhav</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="newSessName" class="field" style="flex:1;min-width:120px;margin:0;padding:6px;" placeholder="Session Name" />
+            <input id="newSessLine" class="field" type="number" style="width:80px;margin:0;padding:6px;" placeholder="Line" />
+            <button class="btn btn-green" onclick="addManualSession()">+ Session</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="admSessSelect" class="field" style="width:auto;margin:0;padding:6px;"></select>
+            <input id="admSessLine" class="field" type="number" style="width:80px;margin:0;padding:6px;" placeholder="Line" />
+            <button class="btn btn-blue" onclick="applyAdminSessionLine()">Line</button>
+            <input id="settleSessRuns" class="field" type="number" style="width:86px;margin:0;padding:6px;" placeholder="Actual" />
+            <button class="btn btn-green" onclick="manualSettleSession()">Settle</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-amber" onclick="toggleMatchStatus()">Suspend/Open</button>
+            <button class="btn btn-green" onclick="settleWinner('A')">Win A</button>
+            <button class="btn btn-blue" onclick="settleWinner('B')">Win B</button>
+            <button class="btn btn-red" onclick="clearMatchAndRefund()">Clear + Refund</button>
+          </div>
+        </div>
+        <div class="panel" id="statusMsg" style="margin-top:10px;font-size:12px;font-weight:800;color:var(--blue-dark);"></div>
+      </div>
+
+      <div id="tab-upcoming" class="hidden">
+        <div class="panel" style="font-size:13px;font-weight:900;color:var(--blue);" data-i18n="upcomingTitle">Upcoming Matches</div>
+        <div id="upcomingList"></div>
+      </div>
+
+      <div id="tab-matka" class="hidden">
+        <div class="matka-card">
+          <div class="matka-hdr" id="matkaDate1">LIVE DRAW</div>
+          <div class="matka-body">
+            <div class="matka-pot">M</div>
+            <div>
+              <div class="matka-tag">DEAR MATKA</div>
+              <div class="matka-times"><span>Open: 06:00 PM</span><span>Close: 08:00 PM</span></div>
+              <div class="matka-res">***_**_***</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-casino" class="hidden">
+        <div class="game-card">
+          <div class="art-banner"><div class="art-title">TEEN PATTI 20-20</div></div>
+          <div class="game-footer" onclick="openSlip({marketId:'cas_tp',type:'CASINO',event:'Teen Patti T 20',runner:'Player A',side:'LAGAI',rate:100,isIndian:true})">TEEN PATTI (100)</div>
+        </div>
+        <div class="game-card">
+          <div class="art-banner"><div class="art-title">DRAGON VS TIGER</div></div>
+          <div class="game-footer" onclick="openSlip({marketId:'cas_dt',type:'CASINO',event:'Dragon vs Tiger',runner:'Dragon',side:'LAGAI',rate:100,isIndian:true})">DRAGON TIGER (100)</div>
+        </div>
+        <div class="game-card">
+          <div class="art-banner"><div class="art-title">ANDAR BAHAR</div></div>
+          <div class="game-footer" onclick="openSlip({marketId:'cas_ab',type:'CASINO',event:'Andar Bahar',runner:'Andar',side:'LAGAI',rate:100,isIndian:true})">ANDAR BAHAR (100)</div>
+        </div>
+      </div>
+
+      <div id="tab-ledger" class="hidden">
+        <div class="panel" style="padding:0;overflow:auto;margin-bottom:10px;">
+          <div style="padding:8px 10px;font-size:12px;font-weight:900;">Open Bets</div>
+          <table><thead><tr><th>RUNNER</th><th>SIDE</th><th>RATE</th><th>STAKE</th><th>LOCK</th></tr></thead><tbody id="openBody"></tbody></table>
+        </div>
+        <div class="panel" style="padding:0;overflow:auto;margin-bottom:10px;">
+          <div style="padding:8px 10px;font-size:12px;font-weight:900;">Settled Ledger</div>
+          <table><thead><tr><th>EVENT</th><th>DEBIT</th><th>CREDIT</th><th>COINS</th></tr></thead><tbody id="ledgerBody"></tbody></table>
+        </div>
+        <div class="panel" style="padding:0;overflow:auto;">
+          <div style="padding:8px 10px;font-size:12px;font-weight:900;">Date &amp; Time History</div>
+          <table><thead><tr><th>TIME</th><th>TYPE</th><th>DETAILS</th><th>AMOUNT</th></tr></thead><tbody id="userHistoryBody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="tab-password" class="hidden">
+        <div class="panel">
+          <div style="font-size:12px;margin-bottom:8px;">Role: <span class="badge" id="ownRoleLabel">-</span> • ID: <b id="ownIdLabel">-</b></div>
+          <div class="excel-form">
+            <label class="excel-lbl" id="ownNewIdLbl">New User ID (Main Admin)</label>
+            <input id="ownNewId" class="field" placeholder="New User ID" />
+            <label class="excel-lbl">Old Password</label>
+            <input id="ownOldPass" class="field" type="password" placeholder="Old Password" />
+            <label class="excel-lbl">New Password</label>
+            <input id="ownNewPass" class="field" type="password" placeholder="New Password" />
+            <label class="excel-lbl">Confirm Password</label>
+            <input id="ownConfirmPass" class="field" type="password" placeholder="Confirm Password" />
+            <button class="btn btn-blue" onclick="changeOwnCredentials()">DONE</button>
+          </div>
+          <div class="safe-note">Local browser simulation storage: real banking/personal credentials is file me mat rakhein; backup ke liye Settings ya Panel se JSON export karein.</div>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="hidden">
+        <div class="panel">
+          <div style="font-size:14px;font-weight:900;color:var(--blue);margin-bottom:6px;" data-i18n="language">Language</div>
+          <div class="lang-box">
+            <label class="lang-opt"><input type="radio" name="langPref" value="English" onchange="setLang(this.value)" /> English</label>
+            <label class="lang-opt"><input type="radio" name="langPref" value="हिंदी" onchange="setLang(this.value)" /> हिंदी</label>
+          </div>
+        </div>
+        <div class="panel">
+          <div style="font-size:14px;font-weight:900;color:var(--blue);margin-bottom:8px;" data-i18n="chipsSetting">Custom Chips</div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="chipsInp" class="field" style="margin:0;flex:1;" value="50,100,250,500,1000,5000" />
+            <button class="btn btn-green" onclick="saveChips()">SAVE</button>
+          </div>
+          <select id="chipMode" class="field" style="margin:0;" onchange="saveSettings()">
+            <option value="replace">Replace Stake</option>
+            <option value="add">Add (+)</option>
+          </select>
+        </div>
+        <div class="panel">
+          <div style="font-size:14px;font-weight:900;color:var(--blue);margin-bottom:6px;">Safe Backup &amp; Restore (JSON)</div>
+          <div class="row">
+            <button class="btn btn-slate" onclick="exportBackupJSON()">Export Backup</button>
+            <button class="btn btn-blue" onclick="importFileInp.click()">Import Backup</button>
+            <input id="importFileInp" type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(this)" />
+          </div>
+          <div class="meta-strip" id="settingsBackupMeta"></div>
+          <div class="safe-note">Browser cache clear hone par backup file se data wapas load ho sakta hai. Restore se pehle current data overwrite hota hai.</div>
+        </div>
+      </div>
+
+      <div id="tab-admin" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div style="font-size:10px;font-weight:800;color:#475569;">CLIENT WIN (MAIN -)</div>
+            <div class="lose" style="font-size:14px;" id="kpiWinMinus">0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div style="font-size:10px;font-weight:800;color:#475569;">CLIENT LOSS (LOCKED +)</div>
+            <div class="win" style="font-size:14px;" id="kpiLossLocked">0.00</div>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--blue-dark);">My Client Search</strong>
+            <span class="badge" id="searchCountBadge">0</span>
+          </div>
+          <div class="row">
+            <input id="clientSearchInp" class="field" style="margin:0;flex:1;" oninput="onSearchInput()" placeholder="Search Name or ID" />
+            <button class="btn btn-blue" onclick="runSearchFront()">Search</button>
+            <button class="btn btn-red" onclick="clearSearchFront()">Clear</button>
+          </div>
+          <div id="searchSuggestBox" class="suggest-box hidden"></div>
+          <div id="frontSelectedCard" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#eff6ff;border:1px solid var(--blue);font-size:12px;"></div>
+        </div>
+
+        <div class="panel" id="lockVaultPanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div style="font-size:13px;font-weight:900;" data-i18n="vaultTitle">Locked Chips Vault</div>
+              <div style="font-size:12px;"><span data-i18n="coins">Coins</span>: <b id="vaultCoins">0.0</b> • <span class="badge settled" id="vaultBadge">LOCKED: 0.0</span></div>
+            </div>
+            <div class="row" id="mainUnlockControls">
+              <label style="font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="lockOnWithdrawChk" onchange="toggleLockOnWithdraw(this.checked)" /> Lock on Withdraw
+              </label>
+              <input id="unlockAmt" class="field" type="number" style="width:105px;margin:0;padding:6px;" placeholder="Unlock Amt" />
+              <button class="btn btn-amber" onclick="unlockMainLocked()">Unlock</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-slate" onclick="exportBackupJSON()">Backup JSON</button>
+            <button class="btn btn-blue" onclick="importFileInp.click()">Restore JSON</button>
+          </div>
+          <div class="meta-strip" id="vaultBackupMeta"></div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;" data-i18n="createClientTitle">Create Client ID</strong>
+            <span class="badge" id="nextClientBadge">LOGIN: SPL2601</span>
+          </div>
+          <div class="excel-form">
+            <label class="excel-lbl">1. Name (Unique per Owner)</label>
+            <input id="regName" class="field" placeholder="Client Name" />
+            <label class="excel-lbl">2. Auto Serial ID (Fixed, Next Auto)</label>
+            <input id="regIdPreview" class="field" readonly value="2601" />
+            <label class="excel-lbl">3. Auto Password (1234 → 0000 → 1111)</label>
+            <input id="regPassPreview" class="field" readonly value="1234" />
+            <label class="excel-lbl">4. Coins</label>
+            <input id="regCoins" class="field" type="number" placeholder="Initial Coins" />
+            <button class="btn btn-green" onclick="createClient()">CREATE CLIENT</button>
+          </div>
+        </div>
+
+        <div class="panel" id="createSubAdminPanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;" data-i18n="createSubTitle">Create Sub-Admin</strong>
+            <span class="badge" id="nextSubBadge">LOGIN: SW27001</span>
+          </div>
+          <div class="excel-form">
+            <label class="excel-lbl">1. Name</label>
+            <input id="subName" class="field" placeholder="Sub-Admin Name" />
+            <label class="excel-lbl">2. Auto Serial ID (Fixed, Next Auto)</label>
+            <input id="subIdPreview" class="field" readonly value="27001" />
+            <label class="excel-lbl">3. Auto Password (1234 → 0000 → 1111)</label>
+            <input id="subPassPreview" class="field" readonly value="1234" />
+            <label class="excel-lbl">4. Coins</label>
+            <input id="subCoins" class="field" type="number" placeholder="Initial Coins" />
+            <label class="excel-lbl">5. Share % (1–100)</label>
+            <input id="subShare" class="field" type="number" min="1" max="100" value="50" placeholder="Share %" />
+            <button class="btn btn-blue" onclick="createSubAdmin()">CREATE SUB-ADMIN</button>
+          </div>
+        </div>
+
+        <div class="panel hidden" id="editClientPanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;color:var(--blue-dark);">Edit Client (ID Fixed: <span id="editClientIdLbl">-</span>)</strong>
+            <button class="btn btn-red" onclick="closeEditClient()">Close</button>
+          </div>
+          <div class="excel-form">
+            <label class="excel-lbl">Name (Unique per Owner)</label>
+            <input id="editClientName" class="field" />
+            <label class="excel-lbl">Password</label>
+            <input id="editClientPass" class="field" />
+            <label class="excel-lbl">Coins (Adjust from Owner Balance)</label>
+            <input id="editClientCoins" class="field" type="number" />
+            <button class="btn btn-green" onclick="saveEditedClient()">SAVE CLIENT</button>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:0;overflow:auto;margin-bottom:10px;">
+          <div style="padding:8px 10px;font-size:12px;font-weight:900;">Clients &amp; Sub-Admins</div>
+          <table><thead><tr><th>Name</th><th>ID</th><th>Owner</th><th>Share</th><th>Pass</th><th>Coins</th><th>Locked</th><th>Actions</th></tr></thead><tbody id="clientBody"></tbody></table>
+        </div>
+
+        <div class="panel" style="padding:0;overflow:auto;">
+          <div style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:12px;font-weight:900;">Ledger &amp; History (Date &amp; Time)</span>
+            <div class="row" id="histFilters">
+              <button class="filter-chip active" data-f="ALL" onclick="setHistFilter('ALL')">ALL</button>
+              <button class="filter-chip" data-f="DEPOSIT" onclick="setHistFilter('DEPOSIT')">DEP</button>
+              <button class="filter-chip" data-f="WITHDRAW" onclick="setHistFilter('WITHDRAW')">WIT</button>
+              <button class="filter-chip" data-f="WIN" onclick="setHistFilter('WIN')">WIN</button>
+              <button class="filter-chip" data-f="LOSS" onclick="setHistFilter('LOSS')">LOSS</button>
+              <button class="filter-chip" data-f="LOCK" onclick="setHistFilter('LOCK')">LOCK/UNLOCK</button>
+            </div>
+          </div>
+          <table><thead><tr><th>TIME</th><th>TYPE</th><th>ID / NAME</th><th>AMOUNT</th><th>POSITION / NOTE</th></tr></thead><tbody id="adminHistoryBody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="tab-rules" class="hidden">
+        <div class="panel" style="font-size:13px;line-height:1.6;" id="rulesContentBox"></div>
+      </div>
+
+      <button class="main-menu-btn" type="button" onclick="switchTab('home')" data-i18n="mainMenu">MAIN MENU</button>
+    </div>
+
+    <div class="slip-bg" id="slipBg" onclick="closeSlip()">
+      <div class="slip-sheet" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;font-weight:900;margin-bottom:8px;">
+          <span id="slipTitle">-</span><span class="badge open" id="slipSide">-</span>
+        </div>
+        <div class="slip-preview">
+          <span>Available: <b id="slipAvail">0.0</b></span>
+          <span>Locked: <b id="slipLocked">0.0</b></span>
+        </div>
+        <div class="row" id="slipChips" style="margin-bottom:8px;"></div>
+        <input id="slipStake" class="field" type="number" min="50" oninput="calcSlip()" placeholder="Coins" />
+        <div style="font-size:12px;font-weight:800;margin-bottom:10px;">Lock: <span id="slipLock">0.00</span> | Win: <span id="slipWin" class="win">0.00</span></div>
+        <div class="row">
+          <button class="btn btn-red" style="flex:1;padding:11px;" onclick="closeSlip()">CANCEL</button>
+          <button class="btn btn-green" style="flex:2;padding:11px;" onclick="placeBet()">PLACE BET</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button type="button" onclick="switchTab(session && session.role !== 'client' ? 'admin' : 'home')" data-i18n="tabHome">Home</button>
+      <button type="button" onclick="switchTab(session && session.role === 'main_admin' ? 'match' : (session && session.role === 'sub_admin' ? 'admin' : 'match'))" data-i18n="tabLiveMatch">Live Matches</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "bf7777_indian_line_v13";
+    const MAIN_DEFAULT = { id: "admin", name: "Main Admin", pass: "1234", coins: 100000000, lockedChips: 0 };
+    const DEFAULT_CHIPS = [50, 100, 250, 500, 1000, 5000];
+    const PASS_CYCLE = ["1234", "0000", "1111"];
+    const JACKPOT_BONUS = 1000;
+
+    const I18N = {
+      English: {
+        loginTitle: "LOG IN", loginBtn: "LOG IN", coins: "Coins", locked: "Locked",
+        lockedChips: "LOCKED CHIPS", changeIdPass: "Change ID / Password", language: "Language",
+        logout: "LOGOUT", tabHome: "HOME", tabLiveMatch: "LIVE MATCH", tabUpcoming: "UPCOMING",
+        tabMatka: "MATKA", tabCasino: "CASINO", tabLedger: "LEDGER", tabSettings: "SETTINGS",
+        tabPanel: "PANEL", tabRules: "RULES", matchWinner: "Market : Match Winner",
+        liveEditor: "Live Match Editor", upcomingTitle: "Upcoming Matches",
+        chipsSetting: "Custom Chips", vaultTitle: "Locked Chips Vault",
+        createClientTitle: "Create Client ID (Auto Serial)", createSubTitle: "Create Sub-Admin (Auto Serial)",
+        mainMenu: "MAIN MENU",
+        rulesHtml: `
+          <h3 style="text-align:center;margin:4px 0 10px;">bettingfun7777 — Rules A</h3>
+          <p>1. Match loss commission 1% and session loss commission 1% for agents/users.</p>
+          <p>2. Rates follow market exchange bhav; fraudulent dummy rates are not valid.</p>
+          <p>3. Built for entertainment and simulation.</p>
+          <h3 style="text-align:center;margin:14px 0 8px;">Rules B</h3>
+          <p class="warn-txt">*Warning: Rapid lagai-khai profit trades may be removed; loss trades remain settlement-eligible.</p>
+          <p class="warn-txt">*Multiple user IDs from the same IP address may have profit trades cancelled.</p>
+          <p>4. Change default passwords (1234, 0000, 1111) after first login.</p>
+          <p>5. Abandoned or tied matches void unsettled match bets; completed sessions settle normally.</p>
+          <p>6. Network/server issues are the user's responsibility; only recorded trades count.</p>
+        `
+      },
+      "हिंदी": {
+        loginTitle: "लॉग इन", loginBtn: "लॉग इन", coins: "कॉइन्स", locked: "लॉक्ड",
+        lockedChips: "लॉक्ड चिप्स", changeIdPass: "आईडी / पासवर्ड बदलें", language: "भाषा",
+        logout: "लॉगआउट", tabHome: "होम", tabLiveMatch: "लाइव मैच", tabUpcoming: "आगामी मैच",
+        tabMatka: "मटका", tabCasino: "कैसीनो", tabLedger: "लेजर", tabSettings: "सेटिंग्स",
+        tabPanel: "पैनल", tabRules: "नियम", matchWinner: "मार्केट : मैच विजेता",
+        liveEditor: "लाइव मैच एडिटर", upcomingTitle: "आगामी मैच",
+        chipsSetting: "कस्टम चिप्स", vaultTitle: "लॉक्ड चिप्स वॉल्ट",
+        createClientTitle: "क्लाइंट आईडी बनाएं (ऑटो सीरियल)", createSubTitle: "सब-एडमिन बनाएं (ऑटो सीरियल)",
+        mainMenu: "मुख्य मेनू",
+        rulesHtml: `
+          <h3 style="text-align:center;margin:4px 0 10px;">bettingfun7777 — रूल्स A</h3>
+          <p>1. सभी एजेंट/यूजर के लिए मैच लॉस कमीशन 1% और सेशन लॉस कमीशन 1%।</p>
+          <p>2. हमारी आईडी में मैच/सेशन भाव मार्केट रेट से चलता है। डमी फ्रॉड भाव मान्य नहीं है।</p>
+          <p>3. यह साइट केवल मनोरंजन के लिए है।</p>
+          <h3 style="text-align:center;margin:14px 0 8px;">रूल्स B</h3>
+          <p class="warn-txt">*चेतावनी: जल्दी-जल्दी लगाई-खाई करने पर प्रॉफिट सौदे हट सकते हैं, लॉस सौदों का लेनदेन होगा।</p>
+          <p class="warn-txt">*एक ही आईपी एड्रेस से 1 से अधिक आईडी होने पर प्रॉफिट सौदे रद्द किए जा सकते हैं।</p>
+          <p>4. लॉग इन के बाद 1234, 0000, 1111 पासवर्ड बदल लें।</p>
+          <p>5. खेल रद्द या टाई होने पर मैच सौदे रद्द होंगे; पूरे हुए सेशन मान्य रहेंगे।</p>
+          <p>6. इंटरनेट/सर्वर समस्या की जिम्मेदारी आपकी होगी; केवल दर्ज सौदे ही मान्य होंगे।</p>
+        `
+      }
+    };
+
+    function loadDB() {
+      const base = {
+        mainAdmin: { ...MAIN_DEFAULT },
+        subAdmins: {},
+        clients: {},
+        history: [],
+        stats: { totalWinMinus: 0, totalLossLocked: 0 },
+        meta: { lastBackupAt: null, lastRestoreAt: null },
+        clientSeqIndex: 0,
+        subSeqIndex: 0,
+        passCycleIndex: 0,
+        settings: { lang: "English", chips: [...DEFAULT_CHIPS], chipMode: "replace", lockOnWithdraw: true }
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (!raw || typeof raw !== "object") return base;
+        return {
+          ...base,
+          ...raw,
+          mainAdmin: { ...base.mainAdmin, ...(raw.mainAdmin || {}) },
+          subAdmins: raw.subAdmins && typeof raw.subAdmins === "object" ? raw.subAdmins : {},
+          clients: raw.clients && typeof raw.clients === "object" ? raw.clients : {},
+          history: Array.isArray(raw.history) ? raw.history : [],
+          stats: { ...base.stats, ...(raw.stats || {}) },
+          meta: { ...base.meta, ...(raw.meta || {}) },
+          settings: { ...base.settings, ...(raw.settings || {}) }
+        };
+      } catch (_) {
+        return base;
+      }
+    }
+
+    let db = loadDB();
+    db.mainAdmin.lockedChips = Number(db.mainAdmin.lockedChips) || 0;
+    db.clientSeqIndex = Number(db.clientSeqIndex) || 0;
+    db.subSeqIndex = Number(db.subSeqIndex) || 0;
+    db.passCycleIndex = Number(db.passCycleIndex) || 0;
+    if (db.settings.lang !== "हिंदी") db.settings.lang = "English";
+    db.settings.lockOnWithdraw = db.settings.lockOnWithdraw !== false;
+
+    let toastTimer = null;
+    function showToast(msg, isErr = false) {
+      toastBanner.textContent = msg;
+      toastBanner.className = "toast-banner show" + (isErr ? " err" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastBanner.className = "toast-banner"; }, 3000);
+    }
+    function notifySuccess(msg = "Update successful") { showToast(msg, false); }
+    function notifyError(msg = "Low balance") { showToast(msg, true); }
+    function isMainAdmin() { return !!(session && session.role === "main_admin"); }
+
+    function storageUsageKB() {
+      try {
+        const raw = localStorage.getItem(KEY) || "";
+        return (new Blob([raw]).size / 1024).toFixed(1);
+      } catch (_) { return "0.0"; }
+    }
+
+    function exportBackupJSON() {
+      db.meta.lastBackupAt = nowIST();
+      localStorage.setItem(KEY, JSON.stringify(db));
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), key: KEY, db }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bettingfun7777-backup-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      notifySuccess("Backup exported");
+      render();
+    }
+
+    function importBackupJSON(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const candidate = parsed && parsed.db && typeof parsed.db === "object" ? parsed.db : parsed;
+          if (!candidate || typeof candidate !== "object" || !candidate.mainAdmin) {
+            return notifyError("Invalid backup file");
+          }
+          const cCount = Object.keys(candidate.clients || {}).length;
+          const sCount = Object.keys(candidate.subAdmins || {}).length;
+          if (!confirm(`Restore backup (${sCount} Sub-Admins, ${cCount} Clients)? Current browser data replace hoga.`)) {
+            return;
+          }
+          candidate.meta = { ...(candidate.meta || {}), lastRestoreAt: nowIST() };
+          localStorage.setItem(KEY, JSON.stringify(candidate));
+          db = loadDB();
+          db.mainAdmin.lockedChips = Number(db.mainAdmin.lockedChips) || 0;
+          db.clientSeqIndex = Number(db.clientSeqIndex) || 0;
+          db.subSeqIndex = Number(db.subSeqIndex) || 0;
+          db.passCycleIndex = Number(db.passCycleIndex) || 0;
+          if (db.settings.lang !== "हिंदी") db.settings.lang = "English";
+          db.settings.lockOnWithdraw = db.settings.lockOnWithdraw !== false;
+          focusedId = "";
+          editingClientId = null;
+          editClientPanel.classList.add("hidden");
+          notifySuccess("Backup restored");
+          render();
+        } catch (_) {
+          notifyError("Could not parse JSON");
+        } finally {
+          input.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function seqToId(baseStart, idx) {
+      const block = Math.floor(idx / 99);
+      const rem = (idx % 99) + 1;
+      return String((baseStart + block * 100) + rem);
+    }
+    function nextClientIdPreview() {
+      let idx = db.clientSeqIndex;
+      while (db.clients[seqToId(2600, idx)]) idx++;
+      return seqToId(2600, idx);
+    }
+    function nextSubIdPreview() {
+      let idx = db.subSeqIndex;
+      while (db.subAdmins[seqToId(27000, idx)]) idx++;
+      return seqToId(27000, idx);
+    }
+    function nextCyclePassPreview() { return PASS_CYCLE[db.passCycleIndex % PASS_CYCLE.length]; }
+
+    function nowIST() {
+      const d = new Date();
+      return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"2-digit",timeZone:"Asia/Kolkata"}) + " " +
+             d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
+    }
+    function logTx(type, actor, target, amount, note, clientId, ownerId) {
+      const cl = clientId ? db.clients[clientId] : null;
+      const resolvedOwner = ownerId || (cl ? cl.owner : null);
+      const targetName = cl ? cl.name : (db.subAdmins[target] ? db.subAdmins[target].name : target);
+      const entry = { time: nowIST(), type, actor, target, targetName, owner: resolvedOwner, amount: Number(amount).toFixed(2), note };
+      db.history.unshift(entry);
+      if (cl) { cl.history = cl.history || []; cl.history.unshift(entry); }
+      if (resolvedOwner && db.subAdmins[resolvedOwner]) {
+        db.subAdmins[resolvedOwner].history = db.subAdmins[resolvedOwner].history || [];
+        db.subAdmins[resolvedOwner].history.unshift(entry);
+      }
+    }
+
+    function freshMatch() {
+      return {
+        active: false, title: "NO ACTIVE MATCH", teamA: "Team A", teamB: "Team B",
+        scoreText: "Main Admin se manual match dalein", bookStatus: "IDLE", winner: null,
+        manualBook: { fav: "Team A", lagai: 0, khai: 0 },
+        sessions: []
+      };
+    }
+
+    const FIXTURES = [
+      { id: "u1", label: "20 Dec 09:00 PM", sport: "ODI", title: "PAKISTAN W V SRI LANKA W", end: "2026-12-21T03:00:00+05:30", team: "Pakistan W", lagai: 28, khai: 29 },
+      { id: "u2", label: "20 Dec 11:00 PM", sport: "FB", title: "ARSENAL V CHELSEA", end: "2026-12-21T05:00:00+05:30", team: "Arsenal", lagai: 35, khai: 36 }
+    ];
+
+    let match = freshMatch(), session = null, captcha = "6879", slip = null, histFilter = "ALL", focusedId = "", editingClientId = null;
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(db)); render(); }
+    function genCaptcha() { captcha = String(Math.floor(1000 + Math.random()*9000)); captchaCode.textContent = captcha; }
+    function toggleDrawer(o) { drawerBackdrop.classList.toggle("open", o); }
+    function togglePopover(f) { if (typeof f === "boolean") profilePopover.classList.toggle("hidden", !f); else profilePopover.classList.toggle("hidden"); }
+    function navGo(t) { toggleDrawer(false); switchTab(t); }
+    function switchTab(t) {
+      if (t === "match" && session && session.role === "sub_admin") t = "admin";
+      ["home","match","upcoming","matka","casino","ledger","password","settings","admin","rules"].forEach(x => {
+        const el = document.getElementById("tab-"+x); if (el) el.classList.toggle("hidden", x !== t);
+      });
+      document.querySelectorAll(".subtab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+      document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.nav === t));
+    }
+    function setHistFilter(f) {
+      histFilter = f;
+      document.querySelectorAll("#histFilters .filter-chip").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+      render();
+    }
+
+    function applyLang() {
+      const dict = I18N[db.settings.lang] || I18N.English;
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (dict[k]) el.textContent = dict[k]; });
+      rulesContentBox.innerHTML = dict.rulesHtml;
+      popLang.textContent = db.settings.lang;
+    }
+
+    function showLoginStatus(msg, isOk) {
+      loginStatusBox.textContent = msg;
+      loginStatusBox.className = "login-status show " + (isOk ? "ok" : "err");
+    }
+
+    function parseLoginId(raw) {
+      const s = String(raw || "").trim();
+      const mClient = s.match(/^(SPL|Spl|spl)(\d+)$/);
+      if (mClient) return { role: "client", id: mClient[2] };
+      const mSub = s.match(/^(SW|Sw|sw)(\d+)$/);
+      if (mSub) return { role: "sub_admin", id: mSub[2] };
+      return { role: "main", id: s };
+    }
+
+    function doLogin() {
+      if (loginCaptcha.value.trim() !== captcha) { genCaptcha(); showLoginStatus("Invalid captcha", false); return; }
+      const parsed = parseLoginId(loginUser.value), p = loginPass.value;
+      if (parsed.role === "main" && parsed.id === db.mainAdmin.id && p === db.mainAdmin.pass) session = { role: "main_admin", id: db.mainAdmin.id, loginId: parsed.id };
+      else if (parsed.role === "sub_admin" && db.subAdmins[parsed.id] && db.subAdmins[parsed.id].pass === p) session = { role: "sub_admin", id: parsed.id, loginId: loginUser.value.trim() };
+      else if (parsed.role === "client" && db.clients[parsed.id] && db.clients[parsed.id].pass === p) session = { role: "client", id: parsed.id, loginId: loginUser.value.trim() };
+      else { showLoginStatus("Invalid user ID password", false); return; }
+      showLoginStatus("Login successful", true);
+      setTimeout(() => {
+        loginStatusBox.className = "login-status"; loginStatusBox.textContent = "";
+        loginScreen.classList.add("hidden"); appShell.classList.remove("hidden");
+        editingClientId = null; editClientPanel.classList.add("hidden");
+        switchTab(session.role === "client" ? "home" : "admin"); render();
+      }, 400);
+    }
+    function logout() { session = null; closeSlip(); togglePopover(false); genCaptcha(); loginPass.value = loginCaptcha.value = ""; appShell.classList.add("hidden"); loginScreen.classList.remove("hidden"); }
+
+    function isDuplicateClientNameForOwner(ownerId, name, ignoreClientId = null) {
+      const target = String(name || "").trim().toLowerCase();
+      if (!target) return false;
+      return Object.entries(db.clients).some(([id, cl]) => id !== ignoreClientId && cl.owner === ownerId && String(cl.name || "").trim().toLowerCase() === target);
+    }
+
+    function getSearchCandidates() {
+      if (!session || session.role === "client") return [];
+      const isMain = session.role === "main_admin", list = [];
+      if (isMain) Object.entries(db.subAdmins).forEach(([id, x]) => list.push({ kind: "SUB-ADMIN", id, loginHint: "SW" + id, name: x.name, coins: x.coins, locked: Number(x.lockedChips || 0), pass: x.pass, owner: x.owner || db.mainAdmin.id }));
+      Object.entries(db.clients).filter(([, x]) => isMain || x.owner === session.id).forEach(([id, x]) => list.push({ kind: "CLIENT", id, loginHint: "SPL" + id, name: x.name, coins: x.coins, locked: Number(x.locked || 0), pass: x.pass, owner: x.owner }));
+      return list;
+    }
+
+    function onSearchInput() {
+      const q = (clientSearchInp.value || "").trim().toLowerCase();
+      const matches = q ? getSearchCandidates().filter(it => it.id.toLowerCase().includes(q) || it.loginHint.toLowerCase().includes(q) || String(it.name || "").toLowerCase().includes(q)) : [];
+      if (!q || !matches.length) { searchSuggestBox.classList.add("hidden"); searchSuggestBox.innerHTML = ""; }
+      else { searchSuggestBox.classList.remove("hidden"); searchSuggestBox.innerHTML = matches.slice(0, 8).map(it => `<div class="suggest-item" onclick="pickSearchItem('${it.id}')"><div><b>${it.loginHint}</b> • ${it.name} <span class="badge">${it.kind}</span></div><div>Coins: <b>${it.coins}</b></div></div>`).join(""); }
+      render();
+    }
+    function pickSearchItem(id) { focusedId = id; clientSearchInp.value = id; searchSuggestBox.classList.add("hidden"); render(); }
+    function runSearchFront() {
+      const q = (clientSearchInp.value || "").trim().toLowerCase();
+      const matches = getSearchCandidates().filter(it => !q || it.id.toLowerCase().includes(q) || it.loginHint.toLowerCase().includes(q) || String(it.name || "").toLowerCase().includes(q));
+      focusedId = matches[0] ? matches[0].id : ""; searchSuggestBox.classList.add("hidden"); render();
+    }
+    function clearSearchFront() { focusedId = ""; clientSearchInp.value = ""; searchSuggestBox.classList.add("hidden"); render(); }
+
+    function toggleLockOnWithdraw(val) {
+      if (!isMainAdmin()) return;
+      db.settings.lockOnWithdraw = !!val;
+      logTx("SETTING", db.mainAdmin.id, "LOCK_ON_WITHDRAW", 0, val ? "Enabled" : "Disabled", null, db.mainAdmin.id);
+      notifySuccess("Update successful"); save();
+    }
+
+    function setNewMatch() {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can edit match");
+      const tA = (admTeamA.value || "Team A").trim(), tB = (admTeamB.value || "Team B").trim();
+      match.active = true; match.title = (admTitle.value || `${tA} vs ${tB}`).trim(); match.teamA = tA; match.teamB = tB; match.manualBook.fav = tA;
+      match.bookStatus = "OPEN"; match.winner = null; notifySuccess("Update successful"); render();
+    }
+    function applyAdminScore() { if (!isMainAdmin()) return notifyError("Only Main Admin can edit score"); match.active = true; if (admScoreTxt.value.trim()) match.scoreText = admScoreTxt.value.trim(); notifySuccess("Update successful"); render(); }
+    function applyAdminBhav() {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can edit bhav");
+      match.active = true; match.bookStatus = "OPEN"; match.manualBook.fav = admFavTeam.value || match.teamA;
+      const l = Number(admLagai.value), k = Number(admKhai.value);
+      if (Number.isFinite(l) && l > 0) match.manualBook.lagai = l;
+      if (Number.isFinite(k) && k > 0) match.manualBook.khai = k;
+      notifySuccess("Update successful"); render();
+    }
+    function addManualSession() {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can add session");
+      const name = (newSessName.value || "").trim(), line = Number(newSessLine.value);
+      if (!name || !Number.isFinite(line) || line <= 0) return notifyError("Session name aur line dalein");
+      match.sessions.push({ id: "s_" + Date.now(), name, line, settled: null }); newSessName.value = newSessLine.value = ""; notifySuccess("Update successful"); render();
+    }
+    function applyAdminSessionLine() {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can edit session");
+      const s = match.sessions.find(x => x.id === admSessSelect.value), line = Number(admSessLine.value);
+      if (s && Number.isFinite(line) && line > 0) { s.line = line; notifySuccess("Update successful"); render(); }
+    }
+    function toggleMatchStatus() { if (!isMainAdmin()) return notifyError("Only Main Admin can toggle match"); match.bookStatus = match.bookStatus === "OPEN" ? "SUSPENDED" : "OPEN"; notifySuccess("Match status updated"); save(); }
+
+    function indianMult(rate, isIndian) { const r = Number(rate) || 0; return isIndian ? (1 + r / 100) : 1.95; }
+
+    function applySettlementForClient(cId, c, label, betLock, pay, posDetail) {
+      c.locked = Math.max(0, +(c.locked - betLock).toFixed(2));
+      const entryTime = nowIST();
+      if (pay > 0) {
+        const profit = Math.max(0, +(pay - betLock).toFixed(2));
+        if (profit > 0) {
+          db.mainAdmin.coins = +(db.mainAdmin.coins - profit).toFixed(2);
+          db.stats.totalWinMinus = +(Number(db.stats.totalWinMinus || 0) + profit).toFixed(2);
+          logTx("WIN PAYOUT", db.mainAdmin.id, cId, profit, `${posDetail} | ${label} (Client +${profit}, Main -${profit})`, cId, c.owner);
+        }
+        c.coins = +(c.coins + pay).toFixed(2);
+        c.ledger.unshift({ time: entryTime, event: `${label} (+${pay})`, d: 0, cr: pay, coins: c.coins.toFixed(2), win: true });
+      } else {
+        const ownerSub = db.subAdmins[c.owner];
+        const sharePct = ownerSub ? Math.min(100, Math.max(1, Number(ownerSub.sharePct ?? 0))) : 0;
+        const subShareAmt = ownerSub ? +(betLock * sharePct / 100).toFixed(2) : 0;
+        const mainShareAmt = +(betLock - subShareAmt).toFixed(2);
+        if (ownerSub && subShareAmt > 0) ownerSub.lockedChips = +(Number(ownerSub.lockedChips || 0) + subShareAmt).toFixed(2);
+        db.mainAdmin.lockedChips = +(db.mainAdmin.lockedChips + betLock).toFixed(2);
+        db.stats.totalLossLocked = +(Number(db.stats.totalLossLocked || 0) + betLock).toFixed(2);
+        c.ledger.unshift({ time: entryTime, event: `${label} (-${betLock})`, d: betLock, cr: 0, coins: c.coins.toFixed(2), win: false });
+        logTx("LOSS SHARE", cId, db.mainAdmin.id, betLock, `${posDetail} | Main Lock +${betLock} (Sub ${c.owner || "main"} ${sharePct}%=${subShareAmt}, Main=${mainShareAmt})`, cId, c.owner);
+      }
+    }
+
+    function settleSession(s, actual) {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can settle session");
+      if (!s || s.settled !== null) return; s.settled = actual;
+      Object.entries(db.clients).forEach(([cId, c]) => {
+        const betsForSess = (c.open || []).filter(b => b.type === "SESS" && b.marketId === s.id);
+        const keep = (c.open || []).filter(b => !(b.type === "SESS" && b.marketId === s.id));
+        const yesLines = betsForSess.filter(b => b.side === "YES").map(b => Number(b.line));
+        const noLines = betsForSess.filter(b => b.side === "NO").map(b => Number(b.line));
+        const minYes = yesLines.length ? Math.min(...yesLines) : null, maxNo = noLines.length ? Math.max(...noLines) : null;
+        const jackpotHit = minYes !== null && maxNo !== null && minYes < maxNo && actual >= minYes && actual < maxNo;
+        betsForSess.forEach(b => {
+          const won = b.side === "YES" ? actual >= b.line : actual < b.line;
+          const pay = won ? +(b.lock * indianMult(b.rate || 95, b.isIndian !== false)).toFixed(2) : 0;
+          applySettlementForClient(cId, c, `Session ${b.runner} (${actual})`, b.lock, pay, `Session ${b.runner} ${b.side}@${b.line}, Actual=${actual}, Stake=${b.stake}`);
+        });
+        if (jackpotHit) {
+          db.mainAdmin.coins = +(db.mainAdmin.coins - JACKPOT_BONUS).toFixed(2);
+          db.stats.totalWinMinus = +(Number(db.stats.totalWinMinus || 0) + JACKPOT_BONUS).toFixed(2);
+          c.coins = +(c.coins + JACKPOT_BONUS).toFixed(2);
+          c.ledger.unshift({ time: nowIST(), event: `JACKPOT ${s.name} (${actual})`, d: 0, cr: JACKPOT_BONUS, coins: c.coins.toFixed(2), win: true });
+          logTx("JACKPOT", db.mainAdmin.id, cId, JACKPOT_BONUS, `${s.name} (Main -${JACKPOT_BONUS})`, cId, c.owner);
+        }
+        c.open = keep;
+      });
+      notifySuccess("Update successful"); save();
+    }
+    function manualSettleSession() { if (!isMainAdmin()) return notifyError("Only Main Admin can settle session"); const s = match.sessions.find(x => x.id === admSessSelect.value), actual = Number(settleSessRuns.value); if (s && Number.isFinite(actual)) settleSession(s, actual); }
+    function settleWinner(side) {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can settle winner");
+      if (!match.active || match.winner) return;
+      const w = side === "A" ? match.teamA : match.teamB; match.winner = w; match.bookStatus = "SETTLED";
+      Object.entries(db.clients).forEach(([cId, c]) => {
+        const keep = [];
+        (c.open || []).forEach(b => {
+          if (b.type !== "BOOK" && b.type !== "PRE") { keep.push(b); return; }
+          const pickedA = b.runner === match.teamA;
+          const won = b.side === "LAGAI" ? pickedA === (side === "A") : pickedA !== (side === "A");
+          const pay = won ? +(b.lock * indianMult(b.rate, b.isIndian !== false)).toFixed(2) : 0;
+          applySettlementForClient(cId, c, `${b.event} (${w})`, b.lock, pay, `Match ${b.runner} ${b.side}@${b.rate}, Winner=${w}, Stake=${b.stake}`);
+        });
+        c.open = keep; c.posA = 0; c.posB = 0;
+      });
+      notifySuccess("Update successful"); save();
+    }
+    function clearMatchAndRefund() {
+      if (!isMainAdmin()) return notifyError("Only Main Admin can clear match");
+      Object.entries(db.clients).forEach(([cId, c]) => {
+        const refund = Number(c.locked) || 0;
+        if (refund > 0) { c.coins = +(c.coins + refund).toFixed(2); c.ledger.unshift({ time: nowIST(), event: "Cleared Match Refund", d: 0, cr: refund, coins: c.coins.toFixed(2), win: true }); logTx("REFUND", session.id, cId, refund, "Match cleared", cId, c.owner); }
+        c.locked = 0; c.open = []; c.posA = 0; c.posB = 0;
+      });
+      match = freshMatch(); statusMsg.textContent = "Match clear aur stuck coins refund ho gaye."; notifySuccess("Update successful"); save();
+    }
+
+    function calcAllPositions(client) {
+      let posA = 0, posB = 0, posEven = 0, posOdd = 0;
+      const notes = { A: "", B: "" }, sessMap = {};
+      (client.open || []).forEach(b => {
+        const stake = Number(b.stake) || 0, rate = Number(b.rate) || 0, profit = +(stake * Math.max(0.1, indianMult(rate, b.isIndian !== false) - 1)).toFixed(2);
+        if (b.type === "BOOK" || b.type === "PRE") {
+          const isA = b.runner === match.teamA;
+          if (b.side === "KHAI") { if (isA) { posA -= profit; posB += stake; } else { posB -= profit; posA += stake; } }
+          else { if (isA) { posA += profit; posB -= stake; } else { posB += profit; posA -= stake; } }
+          notes[isA ? "A" : "B"] = `${rate} @ ${b.side}`;
+        } else if (b.type === "EO") { if (b.runner === "EVEN") { posEven += profit; posOdd -= stake; } else { posOdd += profit; posEven -= stake; } }
+        else if (b.type === "SESS") { const key = b.event || b.runner; if (!sessMap[key]) sessMap[key] = { line: b.line, no: 0, yes: 0 }; if (b.side === "NO") sessMap[key].no += stake; else sessMap[key].yes += stake; }
+      });
+      return { posA, posB, posEven, posOdd, notes, sessMap };
+    }
+    function renderAndarBahar(client) {
+      const openBets = (client.open || []).filter(b => b.type === "SESS");
+      if (!openBets.length) { andarBaharBox.innerHTML = `<div style="color:#6b7280;">Andar / Bahar: 0</div>`; return; }
+      const grouped = {};
+      openBets.forEach(b => { const key = b.event || b.runner; if (!grouped[key]) grouped[key] = { line: b.line, andarNo: 0, baharYes: 0 }; if (b.side === "NO") grouped[key].andarNo += Number(b.stake) || 0; else grouped[key].baharYes += Number(b.stake) || 0; });
+      andarBaharBox.innerHTML = Object.entries(grouped).map(([name, g]) => `<div class="sess-bet-row"><span><b>${name}</b> (${g.line})</span><span><span class="lose">NO: ${g.andarNo}</span> • <span class="win">YES: ${g.baharYes}</span></span></div>`).join("");
+    }
+    function openSlip(opt) {
+      if (!session || session.role !== "client") return;
+      if (opt.type === "BOOK" && match.bookStatus !== "OPEN") return notifyError("Market SUSPENDED");
+      const c = db.clients[session.id]; slip = opt;
+      slipAvail.textContent = Number(c.coins || 0).toFixed(1); slipLocked.textContent = Number(c.locked || 0).toFixed(1);
+      slipTitle.textContent = `${opt.runner} @ ${opt.line || opt.rate}`; slipSide.textContent = opt.side;
+      slipChips.innerHTML = (db.settings.chips || DEFAULT_CHIPS).map(v => `<button class="chip-btn" onclick="tapChip(${v})">${v}</button>`).join("");
+      slipStake.value = ""; calcSlip(); slipBg.classList.add("open");
+    }
+    function closeSlip() { slip = null; slipBg.classList.remove("open"); }
+    function tapChip(v) { slipStake.value = db.settings.chipMode === "add" ? (Number(slipStake.value)||0)+v : v; calcSlip(); }
+    function calcSlip() {
+      if (!slip) return; const s = Math.max(0, Number(slipStake.value)||0), mult = indianMult(slip.rate, slip.isIndian !== false);
+      slipLock.textContent = (slip.side === "KHAI" ? s * Math.max(0.1, mult - 1) : s).toFixed(2);
+      slipWin.textContent = (slip.side === "KHAI" ? s : s * Math.max(0.1, mult - 1)).toFixed(2);
+    }
+    function placeBet() {
+      if (!session || session.role !== "client") return notifyError("Sirf client ID se bet lag sakti hai");
+      const c = db.clients[session.id], s = Number(slipStake.value), maxStake = slip.type === "SESS" ? 700000 : 5000000;
+      if (!s || s < 50) return notifyError("Min 50"); if (s > maxStake) return notifyError(`Max ${maxStake}`);
+      const lock = +(slip.side === "KHAI" ? s * Math.max(0.1, indianMult(slip.rate, slip.isIndian !== false) - 1) : s).toFixed(2);
+      if (c.coins < lock) { closeSlip(); return notifyError("Low balance — bet cancelled"); }
+      c.coins = +(c.coins - lock).toFixed(2); c.locked = +(c.locked + lock).toFixed(2);
+      c.open.unshift({ time: nowIST(), marketId: slip.marketId, type: slip.type, event: slip.event || slip.runner, runner: slip.runner, side: slip.side, rate: slip.rate, isIndian: true, line: slip.line||null, stake: s, lock });
+      statusMsg.textContent = `Bet placed: ${slip.runner} (${slip.side}) • Lock ${lock}`; closeSlip(); notifySuccess("Update successful"); save();
+    }
+    function setLang(l) { db.settings.lang = l === "हिंदी" ? "हिंदी" : "English"; notifySuccess("Update successful"); save(); }
+    function saveChips() { const arr = chipsInp.value.split(",").map(x=>Number(x.trim())).filter(n=>n>=10); if (arr.length) { db.settings.chips = arr.slice(0,8); saveSettings(); } }
+    function saveSettings() { db.settings.chipMode = chipMode.value; notifySuccess("Update successful"); save(); }
+    function changeOwnCredentials() {
+      const o = ownOldPass.value, n = ownNewPass.value.trim(), cf = ownConfirmPass.value.trim(), newIdRaw = ownNewId.value.trim();
+      if (n.length < 4 || n !== cf) return notifyError("Password mismatch");
+      if (session.role === "main_admin") { if (o !== db.mainAdmin.pass) return notifyError("Wrong password"); db.mainAdmin.pass = n; if (newIdRaw) { const oldId = db.mainAdmin.id; db.mainAdmin.id = newIdRaw; Object.values(db.subAdmins).forEach(s => { if (s.owner === oldId) s.owner = newIdRaw; }); Object.values(db.clients).forEach(c => { if (c.owner === oldId) c.owner = newIdRaw; }); session.id = newIdRaw; } }
+      else if (session.role === "sub_admin") { if (o !== db.subAdmins[session.id].pass) return notifyError("Wrong password"); db.subAdmins[session.id].pass = n; }
+      else { if (o !== db.clients[session.id].pass) return notifyError("Wrong password"); db.clients[session.id].pass = n; }
+      ownOldPass.value = ownNewPass.value = ownConfirmPass.value = ownNewId.value = ""; notifySuccess("Update successful"); save();
+    }
+    function adminResetPass(role, id) { if (!isMainAdmin()) return; const np = prompt(`New password for ${id}:`, "1234"); if (!np || np.trim().length < 4) return; if (role === "sub") db.subAdmins[id].pass = np.trim(); else db.clients[id].pass = np.trim(); logTx("PASS RESET", db.mainAdmin.id, id, 0, "Password updated", role === "client" ? id : null, role === "client" ? db.clients[id].owner : db.mainAdmin.id); notifySuccess("Update successful"); save(); }
+    function editSubShare(id) { if (!isMainAdmin()) return; const cur = Number(db.subAdmins[id].sharePct ?? 50); const val = Number(prompt(`Share % (1-100) for ${id}:`, String(cur))); if (!Number.isFinite(val) || val < 1 || val > 100) return notifyError("Share 1-100 hona chahiye"); db.subAdmins[id].sharePct = val; logTx("SHARE UPDATE", db.mainAdmin.id, id, val, `Set to ${val}%`, null, db.mainAdmin.id); notifySuccess("Update successful"); save(); }
+    function createSubAdmin() {
+      if (!isMainAdmin()) return; const name = (subName.value || "").trim(), coins = Number(subCoins.value)||0, sharePct = Number(subShare.value);
+      if (!name) return notifyError("Name required"); if (!Number.isFinite(sharePct) || sharePct < 1 || sharePct > 100) return notifyError("Share 1-100"); if (db.mainAdmin.coins < coins) return notifyError("Low balance");
+      const id = nextSubIdPreview(), pass = nextCyclePassPreview(); db.subSeqIndex++; db.passCycleIndex++; db.mainAdmin.coins = +(db.mainAdmin.coins - coins).toFixed(2);
+      db.subAdmins[id] = { name, pass, coins, lockedChips: 0, sharePct, owner: db.mainAdmin.id, history: [] };
+      logTx("CREATE SUB-ADMIN", db.mainAdmin.id, id, coins, `Login SW${id} • Pass ${pass} • Share ${sharePct}%`, null, db.mainAdmin.id); subName.value = subCoins.value = ""; notifySuccess("Update successful"); save();
+    }
+    function createClient() {
+      if (!session || session.role === "client") return; const name = (regName.value || "").trim(), coins = Number(regCoins.value)||0;
+      if (!name) return notifyError("Client name required"); if (isDuplicateClientNameForOwner(session.id, name)) return notifyError("Same owner me duplicate client name allowed nahi hai");
+      const actor = session.role === "main_admin" ? db.mainAdmin : db.subAdmins[session.id]; if (actor.coins < coins) return notifyError("Low balance");
+      const id = nextClientIdPreview(), pass = nextCyclePassPreview(); db.clientSeqIndex++; db.passCycleIndex++; actor.coins = +(actor.coins - coins).toFixed(2);
+      db.clients[id] = { name, pass, coins, locked:0, owner: session.id, posA:0, posB:0, open:[], ledger:[], history:[] };
+      logTx("CREATE CLIENT", session.id, id, coins, `Login SPL${id} • Pass ${pass}`, id, session.id); regName.value = regCoins.value = ""; notifySuccess("Update successful"); save();
+    }
+    function openEditClient(id) { const cl = db.clients[id]; if (!cl || !session || session.role === "client") return; if (session.role === "sub_admin" && cl.owner !== session.id) return notifyError("Sirf apne client edit kar sakte hain"); editingClientId = id; editClientIdLbl.textContent = "SPL" + id; editClientName.value = cl.name; editClientPass.value = cl.pass; editClientCoins.value = cl.coins; editClientPanel.classList.remove("hidden"); }
+    function closeEditClient() { editingClientId = null; editClientPanel.classList.add("hidden"); }
+    function saveEditedClient() {
+      const id = editingClientId, cl = db.clients[id]; if (!cl || !session || session.role === "client") return; if (session.role === "sub_admin" && cl.owner !== session.id) return notifyError("Unauthorized");
+      const newName = (editClientName.value || "").trim(), newPass = (editClientPass.value || "").trim(), newCoins = Number(editClientCoins.value);
+      if (!newName || newPass.length < 4 || !Number.isFinite(newCoins) || newCoins < 0) return notifyError("Invalid details");
+      if (isDuplicateClientNameForOwner(cl.owner, newName, id)) return notifyError("Same owner me duplicate client name allowed nahi hai");
+      const diff = +(newCoins - Number(cl.coins || 0)).toFixed(2), ownerActor = db.subAdmins[cl.owner] || db.mainAdmin;
+      if (diff > 0) { if (ownerActor.coins < diff) return notifyError("Low balance"); ownerActor.coins = +(ownerActor.coins - diff).toFixed(2); logTx("DEPOSIT", session.id, id, diff, "Edit coins deposit", id, cl.owner); }
+      else if (diff < 0) { const cut = Math.abs(diff); ownerActor.coins = +(ownerActor.coins + cut).toFixed(2); logTx("WITHDRAW", session.id, id, cut, "Edit coins withdraw", id, cl.owner); }
+      cl.name = newName; cl.pass = newPass; cl.coins = newCoins; closeEditClient(); notifySuccess("Update successful"); save();
+    }
+    function deleteClient(id) {
+      const cl = db.clients[id]; if (!cl || !session || session.role === "client") return; if (session.role === "sub_admin" && cl.owner !== session.id) return notifyError("Unauthorized");
+      if (!confirm(`Delete client SPL${id} (${cl.name})?`)) return;
+      const refund = +(Number(cl.coins || 0) + Number(cl.locked || 0)).toFixed(2), ownerActor = db.subAdmins[cl.owner] || db.mainAdmin;
+      if (refund > 0) ownerActor.coins = +(ownerActor.coins + refund).toFixed(2);
+      logTx("DELETE CLIENT", session.id, id, refund, `Deleted ${cl.name}, refund ${refund}`, null, cl.owner); delete db.clients[id];
+      if (focusedId === id) focusedId = ""; if (editingClientId === id) closeEditClient(); notifySuccess("Update successful"); save();
+    }
+    function deleteSubAdmin(id) {
+      if (!isMainAdmin()) return; const sub = db.subAdmins[id]; if (!sub || !confirm(`Delete sub-admin SW${id} (${sub.name})?`)) return;
+      const refund = +(Number(sub.coins || 0) + Number(sub.lockedChips || 0)).toFixed(2); db.mainAdmin.coins = +(db.mainAdmin.coins + refund).toFixed(2);
+      Object.entries(db.clients).forEach(([, cl]) => { if (cl.owner === id) cl.owner = db.mainAdmin.id; });
+      logTx("DELETE SUB-ADMIN", db.mainAdmin.id, id, refund, `Deleted ${sub.name}, refund ${refund}`, null, db.mainAdmin.id); delete db.subAdmins[id];
+      if (focusedId === id) focusedId = ""; notifySuccess("Update successful"); save();
+    }
+    function depSub(id) { if (!isMainAdmin()) return; const amt = Number(prompt("Deposit:", "1000")); if (!amt || amt <= 0) return; if (db.mainAdmin.coins < amt) return notifyError("Low balance"); db.mainAdmin.coins = +(db.mainAdmin.coins - amt).toFixed(2); db.subAdmins[id].coins = +(db.subAdmins[id].coins + amt).toFixed(2); logTx("DEPOSIT", db.mainAdmin.id, id, amt, "Sub-Admin deposit", null, db.mainAdmin.id); notifySuccess("Update successful"); save(); }
+    function witSub(id) { if (!isMainAdmin()) return; const amt = Number(prompt("Withdraw:", "500")); const act = Math.min(db.subAdmins[id].coins, amt||0); if (act > 0) { db.subAdmins[id].coins = +(db.subAdmins[id].coins - act).toFixed(2); if (db.settings.lockOnWithdraw) { db.mainAdmin.lockedChips = +(Number(db.mainAdmin.lockedChips||0) + act).toFixed(2); logTx("WITHDRAW LOCK", db.mainAdmin.id, id, act, "Locked in Main Admin", null, db.mainAdmin.id); } else { db.mainAdmin.coins = +(db.mainAdmin.coins + act).toFixed(2); logTx("WITHDRAW", db.mainAdmin.id, id, act, "Returned to Main Admin", null, db.mainAdmin.id); } notifySuccess("Update successful"); save(); } }
+    function depClient(id) { const cl = db.clients[id]; if (!cl || !session || session.role === "client") return; if (session.role === "sub_admin" && cl.owner !== session.id) return notifyError("Sirf owner sub-admin deposit kar sakta hai"); const actor = session.role === "main_admin" ? db.mainAdmin : db.subAdmins[session.id]; const amt = Number(prompt("Deposit:", "1000")); if (!amt || amt <= 0) return; if (actor.coins < amt) return notifyError("Low balance"); actor.coins = +(actor.coins - amt).toFixed(2); cl.coins = +(cl.coins + amt).toFixed(2); logTx("DEPOSIT", session.id, id, amt, "Client deposit", id, cl.owner); notifySuccess("Update successful"); save(); }
+    function witClient(id) { const cl = db.clients[id]; if (!cl || !session || session.role === "client") return; if (session.role === "sub_admin" && cl.owner !== session.id) return notifyError("Sirf owner sub-admin withdraw kar sakta hai"); const amt = Number(prompt("Withdraw / Cut Coins:", String(cl.coins))); const act = Math.min(cl.coins, amt||0); if (act > 0) { cl.coins = +(cl.coins - act).toFixed(2); const ownerId = cl.owner; if (db.subAdmins[ownerId]) { db.subAdmins[ownerId].coins = +(db.subAdmins[ownerId].coins + act).toFixed(2); logTx("WITHDRAW", session.id, id, act, `Credited to Sub-Admin ${ownerId} main coins`, id, ownerId); } else { db.mainAdmin.coins = +(db.mainAdmin.coins + act).toFixed(2); logTx("WITHDRAW", session.id, id, act, `Credited to Main Admin ${db.mainAdmin.id}`, id, ownerId); } notifySuccess("Update successful"); save(); } }
+    function unlockSubLocked(id) { if (!isMainAdmin()) return; const locked = Number(db.subAdmins[id].lockedChips || 0); const amt = Number(prompt(`Unlock Sub-Admin ${id} locked (${locked}):`, String(locked))); const act = Math.min(locked, amt || 0); if (act > 0) { db.subAdmins[id].lockedChips = +(locked - act).toFixed(2); db.subAdmins[id].coins = +(db.subAdmins[id].coins + act).toFixed(2); logTx("UNLOCK", db.mainAdmin.id, id, act, "Unlocked by Main Admin", null, db.mainAdmin.id); notifySuccess("Update successful"); save(); } }
+    function unlockMainLocked() { if (!isMainAdmin()) return; const locked = Number(db.mainAdmin.lockedChips || 0); const amt = Number(unlockAmt.value || locked); const act = Math.min(locked, amt || 0); if (act > 0) { db.mainAdmin.lockedChips = +(locked - act).toFixed(2); db.mainAdmin.coins = +(db.mainAdmin.coins + act).toFixed(2); unlockAmt.value = ""; logTx("UNLOCK", db.mainAdmin.id, db.mainAdmin.id, act, "Unlocked Main Admin Vault", null, db.mainAdmin.id); notifySuccess("Update successful"); save(); } }
+
+    function render() {
+      applyLang();
+      const cPreview = nextClientIdPreview(), sPreview = nextSubIdPreview(), pPreview = nextCyclePassPreview();
+      regIdPreview.value = cPreview; subIdPreview.value = sPreview; regPassPreview.value = pPreview; subPassPreview.value = pPreview;
+      nextClientBadge.textContent = `LOGIN: SPL${cPreview}`; nextSubBadge.textContent = `LOGIN: SW${sPreview}`;
+      kpiWinMinus.textContent = Number(db.stats.totalWinMinus || 0).toFixed(2); kpiLossLocked.textContent = Number(db.stats.totalLossLocked || 0).toFixed(2);
+
+      const metaTxt = `<span>Last Backup: <b>${db.meta.lastBackupAt || "Never"}</b></span><span>Storage: <b>${storageUsageKB()} KB</b></span>`;
+      vaultBackupMeta.innerHTML = metaTxt;
+      settingsBackupMeta.innerHTML = `${metaTxt}<span>Restore: <b>${db.meta.lastRestoreAt || "-"}</b></span>`;
+
+      const openSessCount = match.sessions.filter(s=>s.settled===null).length;
+      matchSummaryStrip.innerHTML = match.active ? `<span>${match.teamA} vs ${match.teamB}</span><span>Fav: ${match.manualBook.fav} (${match.manualBook.lagai}/${match.manualBook.khai})</span><span>Sessions: ${openSessCount}</span>` : `<span>NO LIVE MATCH</span><span>Sessions: 0</span>`;
+      scoreCardBox.innerHTML = match.active ? `<div><strong>${match.title}</strong></div><div>${match.scoreText}</div><div>Fav: ${match.manualBook.fav} • Bhav: ${match.manualBook.lagai}/${match.manualBook.khai}</div>` : `<div><strong>NO LIVE MATCH</strong></div><div>Main Admin panel se naya match dalein</div>`;
+      bookStatusBox.innerHTML = match.active ? (match.bookStatus === "OPEN" ? "BET<br>OPEN" : match.bookStatus) : "NO<br>MATCH";
+
+      const stCls = match.winner ? "settled" : (match.bookStatus === "OPEN" ? "open" : (match.bookStatus === "SUSPENDED" ? "susp" : ""));
+      winnerTag.className = "badge " + stCls; winnerTag.textContent = match.winner ? "Winner: " + match.winner : (match.active ? match.bookStatus : "IDLE");
+
+      const c = session && session.role === "client" ? db.clients[session.id] : { posA:0, posB:0, open:[], ledger:[], history:[], coins:0, locked:0 };
+      const susp = !match.active || match.bookStatus !== "OPEN";
+      const { posA, posB, posEven, posOdd, notes, sessMap } = calcAllPositions(c);
+
+      matchWinnerGrid.innerHTML = `
+        <div class="th">RUNNER</div><div class="th">LAGAI</div><div class="th">KHAI</div><div class="th">POSITION</div>
+        <div class="runner">${match.teamA}</div>
+        ${susp ? '<div class="susp">SUSP</div><div class="susp">SUSP</div>' : `<button class="lagai" onclick="openSlip({marketId:'b_a',type:'BOOK',event:'${match.title}',runner:'${match.teamA}',side:'LAGAI',rate:${match.manualBook.lagai},isIndian:true})">${match.manualBook.lagai}</button><button class="khai" onclick="openSlip({marketId:'b_a',type:'BOOK',event:'${match.title}',runner:'${match.teamA}',side:'KHAI',rate:${match.manualBook.khai},isIndian:true})">${match.manualBook.khai}</button>`}
+        <div class="pos">${posA.toFixed(2)}<span class="pos-sub">${notes.A || "-"}</span></div>
+        <div class="runner alt">${match.teamB}</div>
+        ${susp ? '<div class="susp">SUSP</div><div class="susp">SUSP</div>' : `<button class="lagai" onclick="openSlip({marketId:'b_b',type:'BOOK',event:'${match.title}',runner:'${match.teamB}',side:'LAGAI',rate:${match.manualBook.lagai},isIndian:true})">${match.manualBook.lagai}</button><button class="khai" onclick="openSlip({marketId:'b_b',type:'BOOK',event:'${match.title}',runner:'${match.teamB}',side:'KHAI',rate:${match.manualBook.khai},isIndian:true})">${match.manualBook.khai}</button>`}
+        <div class="pos alt">${posB.toFixed(2)}<span class="pos-sub">${notes.B || "-"}</span></div>`;
+
+      sessionNetLabel.textContent = "Open: " + openSessCount;
+      sessionGrid.innerHTML = `<div class="sess-th">SESSION</div><div class="sess-th">NO</div><div class="sess-th">YES</div><div class="sess-th">STATUS</div>` +
+        (match.sessions.map(s=>`<div class="sess-name">${s.name}</div><button class="sess-btn-no" ${s.settled!==null?"disabled":""} onclick="openSlip({marketId:'${s.id}',type:'SESS',event:'${s.name}',runner:'${s.name} NO',side:'NO',rate:95,isIndian:true,line:${s.line}})">${s.line}<span class="sess-sub">95</span></button><button class="sess-btn-yes" ${s.settled!==null?"disabled":""} onclick="openSlip({marketId:'${s.id}',type:'SESS',event:'${s.name}',runner:'${s.name} YES',side:'YES',rate:95,isIndian:true,line:${s.line}})">${s.line}<span class="sess-sub">95</span></button><div class="sess-icons">${s.settled!==null?"SET "+s.settled:"OPEN"}</div>`).join("") || `<div class="sess-name" style="grid-column:1/-1;color:#6b7280;">-</div>`);
+
+      const sessBets = (c.open || []).filter(b => b.type === "SESS");
+      sessionBetsBox.innerHTML = sessBets.length ? sessBets.map(b => `<div class="sess-bet-row"><span><b>${b.event}</b> • ${b.side} @ ${b.line}</span><span>Stake: <b>${b.stake}</b></span></div>`).join("") : `<div style="color:#6b7280;">Session Bets: 0</div>`;
+      renderAndarBahar(c);
+
+      evenOddGrid.innerHTML = `<div class="th">RUNNER</div><div class="th">LAGAI</div><div class="th">KHAI</div><div class="th">POSITION</div>
+        <div class="runner alt">Even</div><button class="lagai" onclick="openSlip({marketId:'eo_e',type:'EO',event:'Even Odd',runner:'EVEN',side:'LAGAI',rate:94,isIndian:true})">94</button><div class="susp">-</div><div class="pos alt">${posEven.toFixed(2)}</div>
+        <div class="runner alt">Odd</div><button class="lagai" onclick="openSlip({marketId:'eo_o',type:'EO',event:'Even Odd',runner:'ODD',side:'LAGAI',rate:94,isIndian:true})">94</button><div class="susp">-</div><div class="pos alt">${posOdd.toFixed(2)}</div>`;
+
+      const sessLines = Object.entries(sessMap).map(([name, g]) => `<div>Session <b>${name}</b> (${g.line}): <span class="lose">NO ${g.no}</span> / <span class="win">YES ${g.yes}</span></div>`).join("");
+      allPositionsBox.innerHTML = `<div><b>${match.teamA}:</b> <span class="${posA>=0?'win':'lose'}">${posA.toFixed(2)}</span> • <b>${match.teamB}:</b> <span class="${posB>=0?'win':'lose'}">${posB.toFixed(2)}</span></div><div><b>Even:</b> <span class="${posEven>=0?'win':'lose'}">${posEven.toFixed(2)}</span> • <b>Odd:</b> <span class="${posOdd>=0?'win':'lose'}">${posOdd.toFixed(2)}</span></div>${sessLines || `<div style="color:#6b7280;">Session Position: 0</div>`}`;
+
+      matchOpenBody.innerHTML = (c.open||[]).map(x=>`<tr><td>${x.type}</td><td>${x.runner}</td><td>${x.side}</td><td>${x.line||x.rate}</td><td>${x.stake}</td><td>${x.lock}</td></tr>`).join("") || `<tr><td colspan="6">-</td></tr>`;
+      matchHistoryBody.innerHTML = (c.ledger||[]).map(x=>`<tr><td>${x.time||"-"}</td><td>${x.event}</td><td>${x.d}</td><td>${x.cr}</td><td class="${x.win?'win':'lose'}"><b>${x.coins}</b></td></tr>`).join("") || `<tr><td colspan="5">-</td></tr>`;
+
+      admFavTeam.innerHTML = `<option value="${match.teamA}">Fav: ${match.teamA}</option><option value="${match.teamB}">Fav: ${match.teamB}</option>`;
+      admSessSelect.innerHTML = match.sessions.filter(s=>s.settled===null).map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+
+      const now = Date.now();
+      upcomingList.innerHTML = FIXTURES.filter(f => new Date(f.end).getTime() > now).map(f=>`<div class="fixture-card"><div class="fixture-hdr"><span>${f.label}</span><span>UPCOMING</span></div><div class="fixture-body"><div class="fixture-top"><div class="fixture-ico">${f.sport}</div><div><b>${f.title}</b></div></div><div class="bhav-strip"><button class="lagai" style="padding:8px;border-radius:6px;" onclick="openSlip({marketId:'${f.id}',type:'PRE',event:'${f.title}',runner:'${f.team}',side:'LAGAI',rate:${f.lagai},isIndian:true})">Lagai ${f.lagai}</button><button class="khai" style="padding:8px;border-radius:6px;" onclick="openSlip({marketId:'${f.id}',type:'PRE',event:'${f.title}',runner:'${f.team}',side:'KHAI',rate:${f.khai},isIndian:true})">Khai ${f.khai}</button></div></div></div>`).join("") || `<div class="panel">No upcoming matches.</div>`;
+
+      document.querySelectorAll('input[name="langPref"]').forEach(r => r.checked = r.value === db.settings.lang);
+      chipsInp.value = (db.settings.chips || DEFAULT_CHIPS).join(","); chipMode.value = db.settings.chipMode || "replace"; lockOnWithdrawChk.checked = !!db.settings.lockOnWithdraw;
+
+      if (!session) return;
+      const isClient = session.role === "client", isMain = session.role === "main_admin";
+      userSubtabs.classList.toggle("hidden", !isClient); adminSubtabs.classList.toggle("hidden", isClient);
+      userDrawerItems.classList.toggle("hidden", !isClient); adminDrawerItems.classList.toggle("hidden", isClient);
+      subtabLiveMatch.classList.toggle("hidden", !isMain); drawerLiveMatch.classList.toggle("hidden", !isMain);
+      adminConsole.classList.toggle("hidden", !isMain); createSubAdminPanel.classList.toggle("hidden", !isMain);
+      mainUnlockControls.classList.toggle("hidden", !isMain); ownNewId.classList.toggle("hidden", !isMain); ownNewIdLbl.classList.toggle("hidden", !isMain);
+      ownRoleLabel.textContent = session.role.toUpperCase(); ownIdLabel.textContent = session.loginId || session.id;
+      hdrLockedWrap.classList.toggle("hidden", isClient); popLockedWrap.classList.toggle("hidden", isClient);
+
+      if (isClient) {
+        hdrUser.textContent = `${c.name || ""} (${session.loginId || session.id})`.trim(); hdrCoins.textContent = c.coins.toFixed(1);
+        popName.textContent = session.loginId || session.id; popCoins.textContent = c.coins.toFixed(1);
+        openBody.innerHTML = (c.open||[]).map(x=>`<tr><td>${x.runner}</td><td>${x.side}</td><td>${x.line||x.rate}</td><td>${x.stake}</td><td>${x.lock}</td></tr>`).join("") || `<tr><td colspan="5">-</td></tr>`;
+        ledgerBody.innerHTML = (c.ledger||[]).map(x=>`<tr><td>${x.event}</td><td>${x.d}</td><td>${x.cr}</td><td class="${x.win?'win':'lose'}"><b>${x.coins}</b></td></tr>`).join("") || `<tr><td colspan="4">-</td></tr>`;
+        userHistoryBody.innerHTML = (c.history||[]).map(x=>`<tr><td>${x.time}</td><td>${x.type}</td><td>${x.note}</td><td><b>${x.amount}</b></td></tr>`).join("") || `<tr><td colspan="4">-</td></tr>`;
+      } else {
+        const actor = isMain ? db.mainAdmin : db.subAdmins[session.id], actorLocked = Number(actor.lockedChips || 0);
+        hdrUser.textContent = `${actor.name} (${session.loginId || session.id})`; hdrCoins.textContent = actor.coins.toFixed(1); hdrLocked.textContent = actorLocked.toFixed(1);
+        popName.textContent = actor.name; popCoins.textContent = actor.coins.toFixed(1); popLocked.textContent = actorLocked.toFixed(1);
+        vaultCoins.textContent = actor.coins.toFixed(1); vaultBadge.textContent = `LOCKED: ${actorLocked.toFixed(1)}`;
+        const cands = getSearchCandidates(), q = (clientSearchInp.value || "").trim().toLowerCase();
+        const filteredCands = q ? cands.filter(it => it.id.toLowerCase().includes(q) || it.loginHint.toLowerCase().includes(q) || String(it.name || "").toLowerCase().includes(q)) : cands;
+        searchCountBadge.textContent = String(filteredCands.length);
+        const sel = cands.find(it => it.id === focusedId) || (q && filteredCands[0]) || null;
+        if (sel) { frontSelectedCard.classList.remove("hidden"); frontSelectedCard.innerHTML = `<b>${sel.kind}:</b> ${sel.name} • Login ID: <b>${sel.loginHint}</b> • Pass: <b>${sel.pass}</b> • Coins: <b>${sel.coins}</b> • Locked: <b>${sel.locked}</b> • Owner: ${sel.owner}`; }
+        else { frontSelectedCard.classList.add("hidden"); frontSelectedCard.innerHTML = ""; }
+
+        const rows = [];
+        if (isMain) Object.entries(db.subAdmins).filter(([id,x]) => !q || id.toLowerCase().includes(q) || ("sw"+id).includes(q) || String(x.name || "").toLowerCase().includes(q)).forEach(([id,x]) => {
+          const hit = sel && sel.id === id ? "hit-row" : "";
+          rows.push(`<tr class="${hit}"><td>${x.name} <span class="badge">SUB</span></td><td><b>SW${id}</b></td><td>${x.owner||db.mainAdmin.id}</td><td>${Number(x.sharePct??50)}%</td><td>${x.pass}</td><td><b>${x.coins}</b></td><td><b>${Number(x.lockedChips||0)}</b></td><td><div class="action-group"><button class="btn btn-green" onclick="depSub('${id}')">Dep</button><button class="btn btn-red" onclick="witSub('${id}')">Wit</button><button class="btn btn-amber" onclick="unlockSubLocked('${id}')">Unlock</button><button class="btn btn-blue" onclick="editSubShare('${id}')">Share</button><button class="btn btn-blue" onclick="adminResetPass('sub','${id}')">Pass</button><button class="btn btn-red" onclick="deleteSubAdmin('${id}')">Delete</button></div></td></tr>`);
+        });
+        Object.entries(db.clients).filter(([id,x]) => (isMain || x.owner === session.id) && (!q || id.toLowerCase().includes(q) || ("spl"+id).includes(q) || String(x.name || "").toLowerCase().includes(q))).forEach(([id,x]) => {
+          const hit = sel && sel.id === id ? "hit-row" : "", canManage = isMain || x.owner === session.id;
+          rows.push(`<tr class="${hit}"><td>${x.name}</td><td><b>SPL${id}</b></td><td>${x.owner}</td><td>-</td><td>${x.pass}</td><td><b>${x.coins}</b></td><td><b>${Number(x.locked||0)}</b></td><td><div class="action-group">${canManage ? `<button class="btn btn-blue" onclick="openEditClient('${id}')">Edit</button><button class="btn btn-green" onclick="depClient('${id}')">Dep</button><button class="btn btn-red" onclick="witClient('${id}')">Wit</button><button class="btn btn-red" onclick="deleteClient('${id}')">Delete</button>` : "-"}</div></td></tr>`);
+        });
+        clientBody.innerHTML = rows.join("") || `<tr><td colspan="8">-</td></tr>`;
+
+        const baseHist = isMain ? db.history : db.history.filter(h => h.actor === session.id || h.target === session.id || h.owner === session.id);
+        const filteredHist = baseHist.filter(h => histFilter === "ALL" ? true : (histFilter === "LOCK" ? (h.type.includes("LOCK") || h.type.includes("UNLOCK")) : h.type.includes(histFilter)));
+        adminHistoryBody.innerHTML = filteredHist.map(h => {
+          const idName = h.targetName && h.targetName !== h.target ? `<b>${h.target}</b> (${h.targetName})` : `<b>${h.target}</b>`;
+          return `<tr><td>${h.time}</td><td><span class="badge">${h.type}</span></td><td>${idName}<br><small>By: ${h.actor}</small></td><td><b>${h.amount}</b></td><td>${h.note}</td></tr>`;
+        }).join("") || `<tr><td colspan="5">-</td></tr>`;
+      }
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const d = now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"2-digit",timeZone:"Asia/Kolkata"});
+      const t = now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
+      liveClock.textContent = loginClock.textContent = `${d} • ${t} IST`;
+      matkaDate1.textContent = `${d} ${t}`;
+    }, 5000);
+    render();
+  </script>
+</body>
+</html>
